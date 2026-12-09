@@ -1010,7 +1010,7 @@
     const src = (cfg.music?.src || '').trim();
     let audio = null;
     let isPlaying = false;
-    let hasInteracted = false;
+    let userPaused = false;
     let popoverTimer = null;
 
     function showMusicNotice(msg) {
@@ -1026,56 +1026,85 @@
     if (src) {
       audio = new Audio(src);
       audio.loop = true;
+      audio.preload = 'auto';
       audio.volume = typeof cfg.music?.volume === 'number' ? cfg.music.volume : 0.45;
     } else {
       btn.setAttribute('aria-label', 'Background music (audio file not configured)');
     }
 
-    async function toggleMusic(forcePlay = null) {
+    function setPlayingUI(playing) {
+      isPlaying = playing;
+      btn.classList.toggle('is-playing', playing);
+      btn.setAttribute('aria-pressed', String(playing));
+      btn.setAttribute('aria-label', playing ? 'Pause background music' : 'Play background music');
+    }
+
+    function removeGestureListeners() {
+      window.removeEventListener('pointerdown', onFirstGesture);
+      window.removeEventListener('touchstart', onFirstGesture);
+      window.removeEventListener('click', onFirstGesture);
+      window.removeEventListener('keydown', onFirstGesture);
+    }
+
+    async function attemptPlay(silent = false) {
       if (!audio) {
-        showMusicNotice(
-          'Music is ready once you add an MP3 file in assets/audio/ and set music.src in config.js.'
-        );
-        return;
+        if (!silent) {
+          showMusicNotice(
+            'Music is ready once you add an MP3 file in assets/audio/ and set music.src in config.js.'
+          );
+        }
+        return false;
       }
 
-      const shouldPlay = forcePlay !== null ? forcePlay : !isPlaying;
-      if (shouldPlay) {
-        try {
-          await audio.play();
-          isPlaying = true;
-          btn.classList.add('is-playing');
-          btn.setAttribute('aria-pressed', 'true');
-          btn.setAttribute('aria-label', 'Pause background music');
-        } catch {
+      try {
+        await audio.play();
+        setPlayingUI(true);
+        removeGestureListeners();
+        return true;
+      } catch {
+        if (!silent) {
           showMusicNotice('Tap the music button again to start playback.');
         }
-      } else {
-        audio.pause();
-        isPlaying = false;
-        btn.classList.remove('is-playing');
-        btn.setAttribute('aria-pressed', 'false');
-        btn.setAttribute('aria-label', 'Play background music');
+        return false;
       }
+    }
+
+    async function toggleMusic() {
+      if (!audio) {
+        await attemptPlay(false);
+        return;
+      }
+      if (isPlaying) {
+        userPaused = true;
+        audio.pause();
+        setPlayingUI(false);
+      } else {
+        userPaused = false;
+        await attemptPlay(false);
+      }
+    }
+
+    function onFirstGesture(e) {
+      if (isPlaying || userPaused) return;
+      if (e && btn.contains(e.target)) return;
+      attemptPlay(true);
     }
 
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
-      hasInteracted = true;
       toggleMusic();
     });
 
-    if (audio && cfg.music?.startOnFirstInteraction !== false) {
-      const startOnce = (e) => {
-        if (hasInteracted) return;
-        hasInteracted = true;
-        window.removeEventListener('pointerdown', startOnce);
-        window.removeEventListener('keydown', startOnce);
-        if (e && btn.contains(e.target)) return;
-        toggleMusic(true);
-      };
-      window.addEventListener('pointerdown', startOnce, { once: true, passive: true });
-      window.addEventListener('keydown', startOnce, { once: true });
+    if (audio) {
+      if (cfg.music?.startOnFirstInteraction !== false) {
+        window.addEventListener('pointerdown', onFirstGesture, { passive: true });
+        window.addEventListener('touchstart', onFirstGesture, { passive: true });
+        window.addEventListener('click', onFirstGesture, { passive: true });
+        window.addEventListener('keydown', onFirstGesture);
+      }
+      if (cfg.music?.autoplayOnLoad !== false) {
+        attemptPlay(true);
+      }
     }
   }
 

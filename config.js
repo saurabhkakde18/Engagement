@@ -185,6 +185,7 @@ window.INVITATION_CONFIG = {
     src: "assets/audio/engagement-melody.mp3",
     title: "Royal Engagement Melody",
     volume: 0.45,
+    autoplayOnLoad: true,
     startOnFirstInteraction: true,
   },
 
