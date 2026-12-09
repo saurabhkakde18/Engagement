@@ -531,8 +531,49 @@
 
     function renderEvent(index) {
       const ev = events[index];
+      const ringsMarkup = ev.showRings !== false ? `
+        <div class="event-rings-crest" aria-hidden="true">
+          <svg viewBox="0 0 160 110" class="event-rings-svg">
+            <defs>
+              <linearGradient id="champagneRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f7e8be" />
+                <stop offset="48%" stop-color="#d6b46a" />
+                <stop offset="100%" stop-color="#a88035" />
+              </linearGradient>
+              <linearGradient id="roseRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f4d8d2" />
+                <stop offset="50%" stop-color="#d49e8e" />
+                <stop offset="100%" stop-color="#a86d5e" />
+              </linearGradient>
+              <linearGradient id="diamondGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="55%" stop-color="#f5efe2" />
+                <stop offset="100%" stop-color="#d6b46a" />
+              </linearGradient>
+            </defs>
+            <!-- Left Champagne-Gold Ring -->
+            <circle cx="62" cy="64" r="28" fill="none" stroke="url(#champagneRingGrad)" stroke-width="6.5" />
+            <circle cx="62" cy="64" r="25.5" fill="none" stroke="#fff8e8" stroke-width="0.9" opacity="0.65" />
+            <!-- Right Rose-Gold Solitaire Ring -->
+            <circle cx="98" cy="64" r="28" fill="none" stroke="url(#roseRingGrad)" stroke-width="6.5" />
+            <circle cx="98" cy="64" r="25.5" fill="none" stroke="#fff5f2" stroke-width="0.9" opacity="0.65" />
+            <!-- Interlocking Overlap Arc -->
+            <path d="M 80 42 A 28 28 0 0 1 88 73" fill="none" stroke="url(#champagneRingGrad)" stroke-width="6.5" stroke-linecap="round" />
+            <!-- Solitaire Diamond Crown -->
+            <polygon points="98,17 110,27 98,37 86,27" fill="url(#diamondGrad)" stroke="#b58e42" stroke-width="1.2" />
+            <polyline points="86,27 98,27 110,27" fill="none" stroke="#d6b46a" stroke-width="0.9" />
+            <polyline points="98,17 94,27 98,37 102,27 98,17" fill="none" stroke="#d6b46a" stroke-width="0.8" />
+            <!-- Delicate Sparkles -->
+            <path class="ring-sparkle" d="M98 4 L100 10 L106 12 L100 14 L98 20 L96 14 L90 12 L96 10 Z" fill="#d6b46a" />
+            <path class="ring-sparkle ring-sparkle--delay" d="M40 30 L41.5 34 L45.5 35.5 L41.5 37 L40 41 L38.5 37 L34.5 35.5 L38.5 34 Z" fill="#d6b46a" />
+            <path class="ring-sparkle ring-sparkle--delay" d="M124 34 L125.5 37.5 L129 39 L125.5 40.5 L124 44 L122.5 40.5 L119 39 L122.5 37.5 Z" fill="#b98272" />
+          </svg>
+        </div>
+      ` : '';
+
       container.innerHTML = `
         <article class="event-card" id="active-event-card">
+          ${ringsMarkup}
           <span class="event-card__badge">${escapeHtml(ev.badge || 'Celebration')}</span>
           <h3 class="event-card__title">${escapeHtml(ev.title)}</h3>
           ${ev.description ? `<p class="event-card__desc">${escapeHtml(ev.description)}</p>` : ''}
