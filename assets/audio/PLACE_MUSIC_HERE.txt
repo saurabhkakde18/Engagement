@@ -1,0 +1,7 @@
+Place your engagement background music file here (for example: royal-melody.mp3),
+then open config.js and update:
+
+  music: {
+    src: "assets/audio/royal-melody.mp3",
+    ...
+  }
