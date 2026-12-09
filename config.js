@@ -181,9 +181,8 @@ window.INVITATION_CONFIG = {
 
   // 10. Background Music Configuration
   music: {
-    // Place an MP3 file in assets/audio/ (e.g. "assets/audio/royal-melody.mp3") and set src below.
-    // Leave "" to keep music disabled until an audio file is provided.
-    src: "",
+    // Background melody file inside assets/audio/
+    src: "assets/audio/engagement-melody.mp3",
     title: "Royal Engagement Melody",
     volume: 0.45,
     startOnFirstInteraction: true,

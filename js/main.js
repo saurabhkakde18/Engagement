@@ -1066,12 +1066,13 @@
     });
 
     if (audio && cfg.music?.startOnFirstInteraction !== false) {
-      const startOnce = () => {
+      const startOnce = (e) => {
         if (hasInteracted) return;
         hasInteracted = true;
-        toggleMusic(true);
         window.removeEventListener('pointerdown', startOnce);
         window.removeEventListener('keydown', startOnce);
+        if (e && btn.contains(e.target)) return;
+        toggleMusic(true);
       };
       window.addEventListener('pointerdown', startOnce, { once: true, passive: true });
       window.addEventListener('keydown', startOnce, { once: true });
